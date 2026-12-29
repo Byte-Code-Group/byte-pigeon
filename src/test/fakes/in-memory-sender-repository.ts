@@ -7,7 +7,7 @@ export class InMemorySenderRepository implements SenderRepository {
 
   async create(input: NewSender): Promise<Sender> {
     if (this.items.some((s) => s.email === input.email)) {
-      throw new ConflictError(`Sender ${input.email} already exists`);
+      throw new ConflictError(`O remetente ${input.email} já existe.`);
     }
     const sender: Sender = { id: randomUUID(), ...input, createdAt: new Date() };
     this.items.push(sender);

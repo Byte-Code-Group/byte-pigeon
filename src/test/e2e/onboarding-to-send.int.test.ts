@@ -42,7 +42,7 @@ it("takes a new customer from sign-up to a delivered campaign", async () => {
     contacts: contactRepo,
     senders: senderRepo,
     mailer,
-    appUrl: "https://hermes.test",
+    appUrl: "https://pigeon.test",
     unsubscribeSecret: SECRET,
   });
 
@@ -59,7 +59,7 @@ it("takes a new customer from sign-up to a delivered campaign", async () => {
 
   // 3. Sender is refused until the domain verifies
   await expect(senders.addSender(workspace.id, { email: "news@acme.com", name: "Acme" })).rejects.toThrow(
-    /not verified/,
+    /ainda não foi verificado/,
   );
 
   // 4. Customer publishes DNS -> verification passes
@@ -75,6 +75,7 @@ it("takes a new customer from sign-up to a delivered campaign", async () => {
     senderId: sender.id,
     name: "Launch",
     subject: "Oi {{firstName}}",
+    preheader: "",
     html: "<p>Oi {{firstName}}</p>",
     text: "Oi {{firstName}}",
   });

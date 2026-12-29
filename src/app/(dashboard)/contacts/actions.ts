@@ -14,7 +14,7 @@ export async function addContact(_: ActionState, formData: FormData): Promise<Ac
       lastName: String(formData.get("lastName") ?? ""),
     });
     revalidatePath("/contacts");
-    return { ok: true, message: `${contact.email} added` };
+    return { ok: true, message: `${contact.email} foi adicionado.` };
   } catch (error) {
     return toActionError(error);
   }

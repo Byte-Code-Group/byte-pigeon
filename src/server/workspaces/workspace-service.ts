@@ -10,7 +10,7 @@ export function createWorkspaceService({ workspaces }: Deps) {
     async ensureWorkspace(user: { id: string; name: string }): Promise<Workspace> {
       const existing = await workspaces.findByMember(user.id);
       if (existing) return existing;
-      const name = user.name.trim() ? `${user.name.trim()}'s workspace` : "My workspace";
+      const name = user.name.trim() ? `Espaço de ${user.name.trim()}` : "Meu espaço";
       return workspaces.createWithOwner(name, user.id);
     },
 

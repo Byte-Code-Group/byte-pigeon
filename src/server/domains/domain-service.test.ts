@@ -30,8 +30,8 @@ describe("domain service", () => {
         workspaceId: "ws1",
         name: "example.com",
         status: "pending",
-        dkimRecordName: "hermes-20260304._domainkey.example.com",
-        dkimRecordValue: "hermes-20260304.example.com.dkim.oci.test",
+        dkimRecordName: "pigeon-20260304._domainkey.example.com",
+        dkimRecordValue: "pigeon-20260304.example.com.dkim.oci.test",
       });
     });
 

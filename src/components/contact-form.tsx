@@ -13,19 +13,19 @@ export function ContactForm({ action }: { action: Action }) {
   return (
     <form action={formAction} className="grid gap-3 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end">
       <label className={labelClass}>
-        Email
+        E-mail
         <input name="email" type="email" required className={inputClass} />
       </label>
       <label className={labelClass}>
-        First name
+        Nome
         <input name="firstName" className={inputClass} />
       </label>
       <label className={labelClass}>
-        Last name
+        Sobrenome
         <input name="lastName" className={inputClass} />
       </label>
       <button type="submit" disabled={pending} className={buttonClass}>
-        Add contact
+        Adicionar contato
       </button>
       <div className="sm:col-span-4">
         <FormFeedback state={state} />

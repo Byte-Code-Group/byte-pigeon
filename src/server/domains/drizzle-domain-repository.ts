@@ -14,7 +14,7 @@ export class DrizzleDomainRepository implements DomainRepository {
       return row;
     } catch (error) {
       if (isUniqueViolation(error)) {
-        throw new ConflictError(`Domain ${input.name} is already registered`);
+        throw new ConflictError(`O domínio ${input.name} já está cadastrado.`);
       }
       throw error;
     }

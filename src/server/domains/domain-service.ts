@@ -14,14 +14,14 @@ interface Deps {
 }
 
 function dkimSelector(at: Date): string {
-  return `hermes-${at.toISOString().slice(0, 10).replaceAll("-", "")}`;
+  return `pigeon-${at.toISOString().slice(0, 10).replaceAll("-", "")}`;
 }
 
 export function createDomainService({ domains, provisioner, dns, spfInclude, now = () => new Date() }: Deps) {
   async function findOwned(workspaceId: string, id: string): Promise<Domain> {
     const domain = await domains.findById(id);
     if (!domain || domain.workspaceId !== workspaceId) {
-      throw new NotFoundError("Domain not found");
+      throw new NotFoundError("Domínio não encontrado.");
     }
     return domain;
   }
@@ -30,7 +30,7 @@ export function createDomainService({ domains, provisioner, dns, spfInclude, now
     async addDomain(workspaceId: string, input: string): Promise<Domain> {
       const name = parseDomainName(input);
       if (await domains.findByName(name)) {
-        throw new ConflictError(`Domain ${name} is already registered`);
+        throw new ConflictError(`O domínio ${name} já está cadastrado.`);
       }
 
       const { providerDomainId } = await provisioner.createDomain(name);

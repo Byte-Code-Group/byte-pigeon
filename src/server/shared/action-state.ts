@@ -6,5 +6,5 @@ export type ActionState = { ok: true; message?: string } | { ok: false; error: s
 export function toActionError(error: unknown): ActionState {
   if (error instanceof DomainError) return { ok: false, error: error.message };
   console.error(error);
-  return { ok: false, error: "Something went wrong. Please try again." };
+  return { ok: false, error: "Algo não funcionou. Tente de novo." };
 }

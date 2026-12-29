@@ -37,7 +37,7 @@ function createOciEmailClient(config: Extract<EmailConfig, { driver: "oci" }>["o
 
 function createEmailAdapters(config: EmailConfig) {
   if (config.driver === "dev") {
-    console.warn("[hermes] EMAIL_DRIVER=dev: emails are logged, domains auto-verify. Never use in production.");
+    console.warn("[byte-pigeon] EMAIL_DRIVER=dev: emails are logged, domains auto-verify. Never use in production.");
     return {
       provisioner: createDevEmailProvisioner(),
       dns: createDevDnsResolver(config.spfInclude),

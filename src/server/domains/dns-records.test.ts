@@ -6,8 +6,8 @@ describe("requiredDnsRecords", () => {
     const records = requiredDnsRecords(
       {
         name: "example.com",
-        dkimRecordName: "hermes-1._domainkey.example.com",
-        dkimRecordValue: "hermes-1.example.com.dkim.oci.test",
+        dkimRecordName: "pigeon-1._domainkey.example.com",
+        dkimRecordValue: "pigeon-1.example.com.dkim.oci.test",
         dkimVerified: true,
         spfVerified: false,
         dmarcFound: false,
@@ -19,8 +19,8 @@ describe("requiredDnsRecords", () => {
       {
         purpose: "DKIM",
         type: "CNAME",
-        host: "hermes-1._domainkey.example.com",
-        value: "hermes-1.example.com.dkim.oci.test",
+        host: "pigeon-1._domainkey.example.com",
+        value: "pigeon-1.example.com.dkim.oci.test",
         required: true,
         ok: true,
       },

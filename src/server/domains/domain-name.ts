@@ -7,7 +7,7 @@ const DOMAIN_PATTERN = new RegExp(`^(?:${LABEL}\\.)+[a-z]{2,63}$`);
 export function parseDomainName(input: string): string {
   const name = input.trim().toLowerCase().replace(/\.$/, "");
   if (name.length > 253 || !DOMAIN_PATTERN.test(name)) {
-    throw new ValidationError(`Invalid domain: "${input}"`);
+    throw new ValidationError(`Confira o domínio: “${input}” não parece completo.`);
   }
   return name;
 }

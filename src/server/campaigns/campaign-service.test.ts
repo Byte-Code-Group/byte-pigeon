@@ -15,6 +15,7 @@ const WS = "ws1";
 const content = {
   name: "Launch",
   subject: "Hello {{firstName}}",
+  preheader: "",
   html: '<p>Hi {{firstName}}</p><a href="{{unsubscribeUrl}}">unsubscribe</a>',
   text: "Hi {{firstName}} - unsubscribe: {{unsubscribeUrl}}",
 };
@@ -49,7 +50,7 @@ describe("campaign service", () => {
       contacts,
       senders,
       mailer,
-      appUrl: "https://hermes.test",
+      appUrl: "https://pigeon.test",
       unsubscribeSecret: secret,
       now: () => now,
     });
@@ -61,24 +62,17 @@ describe("campaign service", () => {
       expect(campaign).toMatchObject({ ...content, workspaceId: WS, senderId: sender.id, status: "draft" });
     });
 
-    it.each(["name", "subject", "html"] as const)("requires %s", async (field) => {
-      await expect(
-        service.createCampaign(WS, { ...content, senderId: sender.id, [field]: "  " }),
-      ).rejects.toThrow(ValidationError);
-    });
-
-    it("allows an empty text part", async () => {
-      await expect(
-        service.createCampaign(WS, { ...content, text: "", senderId: sender.id }),
-      ).resolves.toBeDefined();
+    it("keeps an incomplete draft", async () => {
+      const empty = { name: "", subject: "", preheader: "", html: "", text: "", senderId: sender.id };
+      await expect(service.createCampaign(WS, empty)).resolves.toMatchObject({ status: "draft" });
     });
 
     it("requires a sender of the same workspace", async () => {
       await expect(service.createCampaign("ws2", { ...content, senderId: sender.id })).rejects.toThrow(
-        /choose a sender/i,
+        /escolha quem envia/i,
       );
       await expect(service.createCampaign(WS, { ...content, senderId: "" })).rejects.toThrow(
-        /choose a sender/i,
+        /escolha quem envia/i,
       );
     });
   });
@@ -93,7 +87,93 @@ describe("campaign service", () => {
     it("hides a campaign from other workspaces", async () => {
       const campaign = await draft();
       expect(await service.getCampaign(WS, campaign.id)).toMatchObject({ id: campaign.id });
-      expect(await service.getCampaign("ws2", campaign.id)).toBeNull();
+      await expect(service.getCampaign("ws2", campaign.id)).rejects.toThrow(NotFoundError);
+    });
+  });
+
+  describe("updateCampaign", () => {
+    it("changes a draft of the workspace", async () => {
+      const { id } = await draft();
+      await service.updateCampaign(WS, id, { ...content, senderId: sender.id, subject: " Novo " });
+      expect(await service.getCampaign(WS, id)).toMatchObject({ subject: "Novo" });
+      await expect(service.updateCampaign("ws2", id, { ...content, senderId: sender.id })).rejects.toThrow(NotFoundError);
+    });
+
+    it("refuses to change a sent campaign", async () => {
+      await addContact("ana@x.com");
+      const { id } = await draft();
+      await service.sendCampaign(WS, id);
+      await expect(service.updateCampaign(WS, id, { ...content, senderId: sender.id })).rejects.toThrow(ConflictError);
+    });
+  });
+
+  describe("reviewCampaign", () => {
+    it("tells how many people receive it and that it can be sent", async () => {
+      await addContact("ana@x.com");
+      const { id } = await draft();
+      expect(await service.reviewCampaign(WS, id)).toMatchObject({ audience: 1, issues: [], canSend: true });
+      await expect(service.reviewCampaign("ws2", id)).rejects.toThrow(NotFoundError);
+    });
+
+    it("blocks sending without recipients or with a broken link", async () => {
+      const { id } = await draft();
+      expect(await service.reviewCampaign(WS, id)).toMatchObject({ audience: 0, canSend: false });
+      await expect(service.sendCampaign(WS, id)).rejects.toThrow(ValidationError);
+
+      await addContact("ana@x.com");
+      await service.updateCampaign(WS, id, { ...content, senderId: sender.id, html: '<a href="">Ver</a>' });
+      expect(await service.reviewCampaign(WS, id)).toMatchObject({ canSend: false });
+      await expect(service.sendCampaign(WS, id)).rejects.toThrow(/link sem endereço/);
+      expect(mailer.sent).toHaveLength(0);
+      expect(await service.getCampaign(WS, id)).toMatchObject({ status: "draft" });
+    });
+  });
+
+  describe("sendTest", () => {
+    it("sends only to the given person and leaves the draft untouched", async () => {
+      await addContact("ana@x.com");
+      const { id } = await draft();
+      await service.sendTest(WS, id, { email: "me@acme.com", name: "Gil Reis" });
+      expect(mailer.sent.map((m) => [m.to, m.subject])).toEqual([["me@acme.com", "[Teste] Hello Gil"]]);
+      expect(await service.getCampaign(WS, id)).toMatchObject({ status: "draft", deliveries: { sent: 0, failed: 0 } });
+      await expect(service.sendTest("ws2", id, { email: "me@acme.com", name: "" })).rejects.toThrow(NotFoundError);
+    });
+  });
+
+  describe("interruptCampaign", () => {
+    it("stops before the next person and resumes without duplicates", async () => {
+      await addContact("ana@x.com");
+      await addContact("bob@x.com");
+      const { id } = await draft();
+      const send = mailer.send.bind(mailer);
+      mailer.send = async (email) => {
+        const result = await send(email);
+        if (mailer.sent.length === 1) await service.interruptCampaign(WS, id);
+        return result;
+      };
+
+      expect(await service.sendCampaign(WS, id)).toEqual({ sent: 1, failed: 0, skipped: 0 });
+      expect(await service.getCampaign(WS, id)).toMatchObject({ status: "interrupted", deliveries: { sent: 1 } });
+
+      expect(await service.sendCampaign(WS, id)).toEqual({ sent: 1, failed: 0, skipped: 1 });
+      expect(mailer.sent.map((m) => m.to)).toEqual(["ana@x.com", "bob@x.com"]);
+      expect(await service.getCampaign(WS, id)).toMatchObject({ status: "sent" });
+    });
+
+    it("only applies to a sending campaign of the workspace", async () => {
+      const { id } = await draft();
+      await expect(service.interruptCampaign(WS, id)).rejects.toThrow(ConflictError);
+      await expect(service.interruptCampaign("ws2", id)).rejects.toThrow(NotFoundError);
+    });
+
+    it("leaves the campaign resumable when saving a delivery breaks", async () => {
+      await addContact("ana@x.com");
+      const { id } = await draft();
+      campaigns.recordDelivery = async () => {
+        throw new Error("db down");
+      };
+      await expect(service.sendCampaign(WS, id)).rejects.toThrow("db down");
+      expect(await campaigns.findById(id)).toMatchObject({ status: "interrupted" });
     });
   });
 
@@ -116,11 +196,11 @@ describe("campaign service", () => {
 
       // Body link opens a confirmation page; header URL accepts RFC 8058 one-click POST.
       const oneClickUrl = first.headers?.["List-Unsubscribe"].slice(1, -1) ?? "";
-      expect(oneClickUrl).toMatch(/^https:\/\/hermes\.test\/api\/unsubscribe\/[^/]+$/);
+      expect(oneClickUrl).toMatch(/^https:\/\/pigeon\.test\/api\/unsubscribe\/[^/]+$/);
       expect(first.headers?.["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");
       const token = decodeURIComponent(oneClickUrl.split("/").pop()!);
       expect(verifyUnsubscribeToken(token, secret)).toBe(ana.id);
-      expect(first.html).toContain(`https://hermes.test/unsubscribe/${encodeURIComponent(token)}`);
+      expect(first.html).toContain(`https://pigeon.test/unsubscribe/${encodeURIComponent(token)}`);
     });
 
     it("escapes quotes in the sender name", async () => {
@@ -143,21 +223,24 @@ describe("campaign service", () => {
       await addContact("other@x.com", null, "ws2");
       const campaign = await draft();
 
-      expect(await service.sendCampaign(WS, campaign.id)).toEqual({ sent: 0, failed: 0, skipped: 0 });
+      await addContact("ana@x.com");
+      await service.sendCampaign(WS, campaign.id);
+      expect(mailer.sent.map((m) => m.to)).toEqual(["ana@x.com"]);
     });
 
     it("skips unsubscribed contacts", async () => {
       const ana = await addContact("ana@x.com");
+      await addContact("bob@x.com");
       await contacts.markUnsubscribed(ana.id, now);
       const campaign = await draft();
 
-      const result = await service.sendCampaign(WS, campaign.id);
+      await service.sendCampaign(WS, campaign.id);
 
-      expect(result.sent).toBe(0);
-      expect(mailer.sent).toHaveLength(0);
+      expect(mailer.sent.map((m) => m.to)).toEqual(["bob@x.com"]);
     });
 
     it("marks the campaign as sent", async () => {
+      await addContact("ana@x.com");
       const campaign = await draft();
       await service.sendCampaign(WS, campaign.id);
       expect(await campaigns.findById(campaign.id)).toMatchObject({ status: "sent", sentAt: now });
@@ -193,13 +276,16 @@ describe("campaign service", () => {
       expect(campaigns.deliveries.find((d) => d.status === "failed")?.error).toBe(
         "SMTP rejected bad@x.com",
       );
+      expect(await service.listFailedEmails(WS, campaign.id)).toEqual(["bad@x.com"]);
+      await expect(service.listFailedEmails("ws2", campaign.id)).rejects.toThrow(NotFoundError);
     });
 
     it("resumes a partially sent campaign without duplicating emails", async () => {
       const ana = await addContact("ana@x.com");
       await addContact("bob@x.com");
       const campaign = await draft();
-      await campaigns.setStatus(campaign.id, "sending");
+      await campaigns.claim(campaign.id, "crashed-run");
+      await campaigns.interrupt(campaign.id);
       await campaigns.recordDelivery({
         campaignId: campaign.id,
         contactId: ana.id,
@@ -215,7 +301,16 @@ describe("campaign service", () => {
       expect(mailer.sent.map((m) => m.to)).toEqual(["bob@x.com"]);
     });
 
+    it("refuses a second run while one is sending", async () => {
+      await addContact("ana@x.com");
+      const { id } = await draft();
+      const run = await service.startSending(WS, id);
+      await expect(service.startSending(WS, id)).rejects.toThrow(ConflictError);
+      expect(await run()).toEqual({ sent: 1, failed: 0, skipped: 0 });
+    });
+
     it("refuses to send a campaign twice", async () => {
+      await addContact("ana@x.com");
       const campaign = await draft();
       await service.sendCampaign(WS, campaign.id);
       await expect(service.sendCampaign(WS, campaign.id)).rejects.toThrow(ConflictError);

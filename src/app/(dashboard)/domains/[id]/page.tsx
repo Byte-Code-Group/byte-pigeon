@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ActionButton } from "@/components/action-button";
+import { VerifiedBadge } from "@/components/badge";
 import { DnsRecordsTable } from "@/components/dns-records-table";
+import { formatDateTime } from "@/components/format";
 import { Loading } from "@/components/loading";
-import { VerifyDomainButton } from "@/components/verify-domain-button";
+import { titleClass } from "@/components/ui";
 import { getServices } from "@/server/services";
 import { requireWorkspace } from "@/server/session";
 import { NotFoundError } from "@/server/shared/errors";
@@ -26,18 +29,18 @@ async function DomainDetail({ params }: Pick<PageProps<"/domains/[id]">, "params
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">{domain.name}</h1>
-        <p className="text-sm text-zinc-500">
-          {domain.status}
-          {domain.lastCheckedAt && ` · last checked ${domain.lastCheckedAt.toLocaleString()}`}
+        <h1 className={titleClass}>{domain.name}</h1>
+        <p className="mt-2 flex items-center gap-2 text-[13px] text-faint">
+          <VerifiedBadge verified={domain.status === "verified"} />
+          {domain.lastCheckedAt && `Conferido em ${formatDateTime(domain.lastCheckedAt)}`}
         </p>
       </div>
-      <p className="text-sm text-zinc-600">
-        Add these records at your DNS provider. If you already have an SPF record, add the{" "}
-        <code>include:</code> to it instead of creating a second one.
+      <p className="text-sm text-muted">
+        Crie estes registros onde você administra o DNS do domínio. Se já existe um registro SPF, inclua
+        nele o trecho <code>include:</code> em vez de criar outro.
       </p>
       <DnsRecordsTable records={records} />
-      <VerifyDomainButton action={verifyDomain.bind(null, domain.id)} />
+      <ActionButton action={verifyDomain.bind(null, domain.id)} busy="Conferindo">Conferir DNS</ActionButton>
     </div>
   );
 }

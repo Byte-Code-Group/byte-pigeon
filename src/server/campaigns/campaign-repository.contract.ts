@@ -2,6 +2,9 @@ import { beforeEach, describe, expect, it } from "vitest";
 import type { ContactRepository } from "../contacts/contact";
 import type { CampaignRepository, DeliveryRecord, NewCampaign } from "./campaign";
 
+const RUN_A = "00000000-0000-4000-8000-00000000000a";
+const RUN_B = "00000000-0000-4000-8000-00000000000b";
+
 interface Fixtures {
   campaigns: CampaignRepository;
   contacts: ContactRepository;
@@ -21,7 +24,7 @@ export function campaignRepositoryContract(makeRepos: () => Fixtures) {
     beforeEach(async () => {
       ({ campaigns: repo, contacts, createWorkspaceWithSender } = makeRepos());
       ids = await createWorkspaceWithSender();
-      input = { ...ids, name: "Launch", subject: "Hi", html: "<p>Hi</p>", text: "Hi" };
+      input = { ...ids, name: "Launch", subject: "Hi", preheader: "Psst", html: "<p>Hi</p>", text: "Hi" };
     });
 
     it("creates a draft campaign", async () => {
@@ -41,11 +44,41 @@ export function campaignRepositoryContract(makeRepos: () => Fixtures) {
       expect((await repo.list(ids.workspaceId)).map((c) => c.name)).toEqual(["second", "first"]);
     });
 
-    it("updates status and sentAt", async () => {
-      const campaign = await repo.create(input);
+    it("updates drafts only", async () => {
+      const { id } = await repo.create(input);
+      const { workspaceId: _, ...content } = { ...input, subject: "New" };
+      expect(await repo.updateDraft(id, content)).toBe(true);
+      expect(await repo.findById(id)).toMatchObject({ subject: "New" });
+
+      await repo.claim(id, RUN_A);
+      expect(await repo.updateDraft(id, { ...content, subject: "Late" })).toBe(false);
+      expect(await repo.findById(id)).toMatchObject({ subject: "New", status: "sending" });
+    });
+
+    it("lets a single run claim and finish a campaign", async () => {
+      const { id } = await repo.create(input);
       const at = new Date("2026-01-01T00:00:00Z");
-      await repo.setStatus(campaign.id, "sent", at);
-      expect(await repo.findById(campaign.id)).toMatchObject({ status: "sent", sentAt: at });
+      expect(await repo.claim(id, RUN_A)).toBe(true);
+      expect(await repo.claim(id, RUN_B)).toBe(false);
+      expect(await repo.isRunning(id, RUN_A)).toBe(true);
+      expect(await repo.isRunning(id, RUN_B)).toBe(false);
+
+      await repo.finish(id, RUN_B, at);
+      expect(await repo.findById(id)).toMatchObject({ status: "sending", sentAt: null });
+      await repo.finish(id, RUN_A, at);
+      expect(await repo.findById(id)).toMatchObject({ status: "sent", sentAt: at });
+      expect(await repo.claim(id, RUN_B)).toBe(false);
+    });
+
+    it("interrupts only a sending campaign, and the old run stays dead after a new claim", async () => {
+      const { id } = await repo.create(input);
+      expect(await repo.interrupt(id)).toBe(false);
+      await repo.claim(id, RUN_A);
+      expect(await repo.interrupt(id)).toBe(true);
+      expect(await repo.isRunning(id, RUN_A)).toBe(false);
+
+      expect(await repo.claim(id, RUN_B)).toBe(true);
+      expect(await repo.isRunning(id, RUN_A)).toBe(false);
     });
 
     it("upserts deliveries and reports only successful ones", async () => {
@@ -64,6 +97,12 @@ export function campaignRepositoryContract(makeRepos: () => Fixtures) {
       await repo.recordDelivery({ ...base, contactId: a.id, status: "failed", error: "boom" });
       await repo.recordDelivery({ ...base, contactId: b.id, status: "sent", messageId: "<b>" });
       expect(await repo.deliveredContactIds(campaign.id)).toEqual(new Set([b.id]));
+      expect(await repo.failedContactIds(campaign.id)).toEqual(new Set([a.id]));
+      const other = await repo.create(input);
+      expect(await repo.deliveryCounts([campaign.id, other.id])).toEqual(
+        new Map([[campaign.id, { sent: 1, failed: 1 }]]),
+      );
+      expect(await repo.deliveryCounts([])).toEqual(new Map());
 
       await repo.recordDelivery({ ...base, contactId: a.id, status: "sent", messageId: "<a>" });
       expect(await repo.deliveredContactIds(campaign.id)).toEqual(new Set([a.id, b.id]));

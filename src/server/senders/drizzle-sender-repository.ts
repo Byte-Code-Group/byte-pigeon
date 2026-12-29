@@ -13,7 +13,7 @@ export class DrizzleSenderRepository implements SenderRepository {
       const [row] = await this.db.insert(senders).values(input).returning();
       return row;
     } catch (error) {
-      if (isUniqueViolation(error)) throw new ConflictError(`Sender ${input.email} already exists`);
+      if (isUniqueViolation(error)) throw new ConflictError(`O remetente ${input.email} já existe.`);
       throw error;
     }
   }

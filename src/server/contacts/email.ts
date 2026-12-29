@@ -6,7 +6,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export function parseEmail(input: string): string {
   const email = input.trim().toLowerCase();
   if (!EMAIL_PATTERN.test(email)) {
-    throw new ValidationError(`Invalid email address: "${input}"`);
+    throw new ValidationError(`Confira o e-mail: “${input}” não parece completo.`);
   }
   return email;
 }

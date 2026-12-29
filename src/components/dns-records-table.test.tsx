@@ -16,8 +16,8 @@ describe("DnsRecordsTable", () => {
 
     expect(within(rows[0]).getByText("sel._domainkey.x.com")).toBeInTheDocument();
     expect(within(rows[0]).getByText("sel.dkim.oci")).toBeInTheDocument();
-    expect(within(rows[0]).getByText(/verified/i)).toBeInTheDocument();
-    expect(within(rows[1]).getByText(/pending/i)).toBeInTheDocument();
-    expect(within(rows[2]).getByText(/recommended/i)).toBeInTheDocument();
+    expect(within(rows[0]).getByText(/verificado/i)).toBeInTheDocument();
+    expect(within(rows[1]).getByText(/pendente/i)).toBeInTheDocument();
+    expect(within(rows[2]).getByText(/recomendado/i)).toBeInTheDocument();
   });
 });

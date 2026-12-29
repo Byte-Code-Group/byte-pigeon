@@ -15,18 +15,18 @@ export function createSenderService({ senders, domains, provisioner }: Deps) {
     async addSender(workspaceId: string, input: { email: string; name: string }): Promise<Sender> {
       const email = parseEmail(input.email);
       const name = input.name.trim();
-      if (!name) throw new ValidationError("Sender name is required");
+      if (!name) throw new ValidationError("Falta o nome do remetente.");
 
       const domainName = email.split("@")[1];
       const domain = await domains.findByName(domainName);
       if (!domain || domain.workspaceId !== workspaceId) {
-        throw new ValidationError(`Add and verify ${domainName} before using it as a sender`);
+        throw new ValidationError(`Cadastre e verifique ${domainName} antes de usar como remetente.`);
       }
       if (domain.status !== "verified") {
-        throw new ValidationError(`${domainName} is not verified yet`);
+        throw new ValidationError(`${domainName} ainda não foi verificado.`);
       }
       if (await senders.findByEmail(email)) {
-        throw new ConflictError(`Sender ${email} already exists`);
+        throw new ConflictError(`O remetente ${email} já existe.`);
       }
 
       const { providerSenderId } = await provisioner.createSender(email);
@@ -39,7 +39,7 @@ export function createSenderService({ senders, domains, provisioner }: Deps) {
 
     async getSender(workspaceId: string, id: string): Promise<Sender> {
       const sender = await senders.findById(id);
-      if (!sender || sender.workspaceId !== workspaceId) throw new NotFoundError("Sender not found");
+      if (!sender || sender.workspaceId !== workspaceId) throw new NotFoundError("Remetente não encontrado.");
       return sender;
     },
   };

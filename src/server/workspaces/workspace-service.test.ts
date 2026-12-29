@@ -15,7 +15,7 @@ describe("workspace service", () => {
     it("creates a personal workspace for a new user", async () => {
       const workspace = await service.ensureWorkspace({ id: "u1", name: "Ana Lima" });
 
-      expect(workspace.name).toBe("Ana Lima's workspace");
+      expect(workspace.name).toBe("Espaço de Ana Lima");
       expect(workspaces.members).toEqual([{ workspaceId: workspace.id, userId: "u1", role: "owner" }]);
     });
 
@@ -29,7 +29,7 @@ describe("workspace service", () => {
 
     it("falls back to a generic name when the user has none", async () => {
       const workspace = await service.ensureWorkspace({ id: "u1", name: "  " });
-      expect(workspace.name).toBe("My workspace");
+      expect(workspace.name).toBe("Meu espaço");
     });
   });
 });

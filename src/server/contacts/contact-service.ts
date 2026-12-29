@@ -27,7 +27,7 @@ export function createContactService({ contacts, unsubscribeSecret, now = () => 
     async addContact(workspaceId: string, input: AddContactInput): Promise<Contact> {
       const email = parseEmail(input.email);
       if (await contacts.findByEmail(workspaceId, email)) {
-        throw new ConflictError(`Contact ${email} already exists`);
+        throw new ConflictError(`${email} já está nos seus contatos.`);
       }
       return contacts.create({
         workspaceId,

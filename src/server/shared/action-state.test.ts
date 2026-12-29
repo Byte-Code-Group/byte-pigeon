@@ -13,7 +13,7 @@ describe("toActionError", () => {
   it("hides unexpected errors behind a generic message", () => {
     expect(toActionError(new Error("connection refused 10.0.0.5"))).toEqual({
       ok: false,
-      error: "Something went wrong. Please try again.",
+      error: "Algo não funcionou. Tente de novo.",
     });
   });
 });

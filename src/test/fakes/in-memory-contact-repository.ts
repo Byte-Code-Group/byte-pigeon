@@ -7,7 +7,7 @@ export class InMemoryContactRepository implements ContactRepository {
 
   async create(input: NewContact): Promise<Contact> {
     if (this.items.some((c) => c.workspaceId === input.workspaceId && c.email === input.email)) {
-      throw new ConflictError(`Contact ${input.email} already exists`);
+      throw new ConflictError(`${input.email} já está nos seus contatos.`);
     }
     const contact: Contact = {
       id: randomUUID(),
@@ -38,6 +38,10 @@ export class InMemoryContactRepository implements ContactRepository {
     return this.items
       .filter((c) => c.workspaceId === workspaceId && c.status === "subscribed")
       .map((c) => ({ ...c }));
+  }
+
+  async countSubscribed(workspaceId: string) {
+    return (await this.listSubscribed(workspaceId)).length;
   }
 
   async markUnsubscribed(id: string, at: Date) {

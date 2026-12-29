@@ -57,7 +57,7 @@ export function contactRepositoryContract(
       expect((await repo.list(ws)).map((c) => c.email)).toEqual(["ana@x.com", "bob@x.com"]);
     });
 
-    it("marks a contact unsubscribed and excludes it from listSubscribed", async () => {
+    it("marks a contact unsubscribed and excludes it from the subscribed list and count", async () => {
       const a = await repo.create({ workspaceId: ws, ...ana });
       await repo.create({ workspaceId: ws, ...bob });
       await repo.create({ workspaceId: await createWorkspace(), email: "other@x.com", firstName: null, lastName: null });
@@ -67,6 +67,7 @@ export function contactRepositoryContract(
 
       expect(await repo.findById(a.id)).toMatchObject({ status: "unsubscribed", unsubscribedAt: at });
       expect((await repo.listSubscribed(ws)).map((c) => c.email)).toEqual(["bob@x.com"]);
+      expect(await repo.countSubscribed(ws)).toBe(1);
     });
   });
 }

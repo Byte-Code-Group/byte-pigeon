@@ -14,7 +14,7 @@ export * from "./auth-schema";
 
 export const memberRole = pgEnum("member_role", ["owner", "member"]);
 export const contactStatus = pgEnum("contact_status", ["subscribed", "unsubscribed"]);
-export const campaignStatus = pgEnum("campaign_status", ["draft", "sending", "sent"]);
+export const campaignStatus = pgEnum("campaign_status", ["draft", "sending", "interrupted", "sent"]);
 export const deliveryStatus = pgEnum("delivery_status", ["sent", "failed"]);
 export const domainStatus = pgEnum("domain_status", ["pending", "verified"]);
 
@@ -100,11 +100,14 @@ export const campaigns = pgTable("campaigns", {
     .references(() => senders.id, { onDelete: "restrict" }),
   name: text().notNull(),
   subject: text().notNull(),
+  preheader: text().notNull().default(""),
   html: text().notNull(),
   text: text().notNull(),
   status: campaignStatus().notNull().default("draft"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   sentAt: timestamp("sent_at", { withTimezone: true }),
+  // Identifies the process sending the campaign, so an interrupted run never keeps going.
+  runId: uuid("run_id"),
 });
 
 export const deliveries = pgTable(

@@ -26,8 +26,8 @@ export async function verifyDomain(id: string, _: ActionState): Promise<ActionSt
     revalidatePath(`/domains/${id}`);
     revalidatePath("/domains");
     return domain.status === "verified"
-      ? { ok: true, message: `${domain.name} is verified. You can now add senders.` }
-      : { ok: false, error: "Not verified yet. DNS changes can take a while to propagate." };
+      ? { ok: true, message: `${domain.name} foi verificado. Agora você pode cadastrar remetentes.` }
+      : { ok: false, error: "Ainda não verificado. Mudanças de DNS podem demorar a aparecer." };
   } catch (error) {
     return toActionError(error);
   }

@@ -8,9 +8,9 @@ describe("ContactForm", () => {
     const action = vi.fn().mockResolvedValue({ ok: true, message: "Contact added" });
     render(<ContactForm action={action} />);
 
-    await userEvent.type(screen.getByLabelText(/email/i), "ana@example.com");
-    await userEvent.type(screen.getByLabelText(/first name/i), "Ana");
-    await userEvent.click(screen.getByRole("button", { name: /add contact/i }));
+    await userEvent.type(screen.getByLabelText(/e-mail/i), "ana@example.com");
+    await userEvent.type(screen.getByLabelText(/^nome/i), "Ana");
+    await userEvent.click(screen.getByRole("button", { name: /adicionar contato/i }));
 
     const formData: FormData = action.mock.calls[0][1];
     expect(formData.get("email")).toBe("ana@example.com");
@@ -22,8 +22,8 @@ describe("ContactForm", () => {
     const action = vi.fn().mockResolvedValue({ ok: false, error: "Contact already exists" });
     render(<ContactForm action={action} />);
 
-    await userEvent.type(screen.getByLabelText(/email/i), "ana@example.com");
-    await userEvent.click(screen.getByRole("button", { name: /add contact/i }));
+    await userEvent.type(screen.getByLabelText(/e-mail/i), "ana@example.com");
+    await userEvent.click(screen.getByRole("button", { name: /adicionar contato/i }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent("Contact already exists");
   });

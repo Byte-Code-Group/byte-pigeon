@@ -7,7 +7,7 @@ export class InMemoryDomainRepository implements DomainRepository {
 
   async create(input: NewDomain): Promise<Domain> {
     if (this.items.some((d) => d.name === input.name)) {
-      throw new ConflictError(`Domain ${input.name} is already registered`);
+      throw new ConflictError(`O domínio ${input.name} já está cadastrado.`);
     }
     const domain: Domain = {
       id: randomUUID(),

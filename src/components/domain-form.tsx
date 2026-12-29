@@ -14,11 +14,11 @@ export function DomainForm({ action }: { action: Action }) {
     <form action={formAction} className="flex flex-col gap-2">
       <div className="flex items-end gap-3">
         <label className={`${labelClass} flex-1`}>
-          Domain
-          <input name="domain" required placeholder="yourcompany.com" className={inputClass} />
+          Domínio
+          <input name="domain" required placeholder="suaempresa.com.br" className={inputClass} />
         </label>
         <button type="submit" disabled={pending} className={buttonClass}>
-          {pending ? "Registering…" : "Add domain"}
+          {pending ? "Cadastrando" : "Cadastrar domínio"}
         </button>
       </div>
       <FormFeedback state={state} />

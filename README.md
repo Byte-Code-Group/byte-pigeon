@@ -1,17 +1,17 @@
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0a0f0c,50:141a17,100:3fd68c&height=200&section=header&text=Hermes&fontSize=64&fontColor=e6efe9&fontAlignY=36&desc=Self-hosted%2C%20multi-tenant%20email%20marketing&descSize=18&descAlignY=56&descColor=3fd68c&animation=fadeIn" width="100%" alt="Hermes" />
+  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:12182b,50:1a2239,100:ffc21a&height=200&section=header&text=Byte%20Pigeon&fontSize=64&fontColor=f4f6ff&fontAlignY=36&desc=Self-hosted%2C%20multi-tenant%20email%20marketing&descSize=18&descAlignY=56&descColor=ffc21a&animation=fadeIn" width="100%" alt="Byte Pigeon" />
 </p>
 
 <p align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=600&size=20&duration=2600&pause=900&color=3FD68C&center=true&vCenter=true&width=640&lines=Send+from+your+own+domain;DKIM+%C2%B7+SPF+%C2%B7+DMARC%2C+verified+for+you;One-click+unsubscribe+(RFC+8058);Idempotent+sends.+No+duplicates." alt="Send from your own domain · DKIM, SPF, DMARC · One-click unsubscribe" />
+  <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=600&size=20&duration=2600&pause=900&color=FFC21A&center=true&vCenter=true&width=640&lines=Send+from+your+own+domain;DKIM+%C2%B7+SPF+%C2%B7+DMARC%2C+verified+for+you;One-click+unsubscribe+(RFC+8058);Idempotent+sends.+No+duplicates." alt="Send from your own domain · DKIM, SPF, DMARC · One-click unsubscribe" />
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3fd68c?style=for-the-badge&labelColor=0a0f0c" alt="MIT License" /></a>
-  <img src="https://img.shields.io/badge/Next.js-16-3fd68c?style=for-the-badge&logo=nextdotjs&logoColor=e6efe9&labelColor=0a0f0c" alt="Next.js 16" />
-  <img src="https://img.shields.io/badge/PostgreSQL-17-3fd68c?style=for-the-badge&logo=postgresql&logoColor=e6efe9&labelColor=0a0f0c" alt="PostgreSQL 17" />
-  <img src="https://img.shields.io/badge/OCI-Email%20Delivery-3fd68c?style=for-the-badge&logo=oracle&logoColor=e6efe9&labelColor=0a0f0c" alt="OCI Email Delivery" />
-  <img src="https://img.shields.io/badge/tested%20with-Vitest-3fd68c?style=for-the-badge&logo=vitest&logoColor=e6efe9&labelColor=0a0f0c" alt="Tested with Vitest" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-ffc21a?style=for-the-badge&labelColor=12182b" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/Next.js-16-ffc21a?style=for-the-badge&logo=nextdotjs&logoColor=f4f6ff&labelColor=12182b" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/PostgreSQL-17-ffc21a?style=for-the-badge&logo=postgresql&logoColor=f4f6ff&labelColor=12182b" alt="PostgreSQL 17" />
+  <img src="https://img.shields.io/badge/OCI-Email%20Delivery-ffc21a?style=for-the-badge&logo=oracle&logoColor=f4f6ff&labelColor=12182b" alt="OCI Email Delivery" />
+  <img src="https://img.shields.io/badge/tested%20with-Vitest-ffc21a?style=for-the-badge&logo=vitest&logoColor=f4f6ff&labelColor=12182b" alt="Tested with Vitest" />
 </p>
 
 <p align="center">
@@ -24,7 +24,7 @@
 
 ---
 
-## 💡 What is Hermes
+## 💡 What is Byte Pigeon
 
 Open-source, multi-tenant email marketing built with **Next.js**, **PostgreSQL** and
 **[OCI Email Delivery](https://docs.oracle.com/iaas/Content/Email/home.htm)**.
@@ -38,7 +38,7 @@ flowchart LR
     D --> E["5 · Add senders<br/>news@yourcompany.com"]
     E --> F["6 · Contacts &<br/>campaigns"]
 
-    classDef step fill:#141a17,stroke:#3fd68c,stroke-width:2px,color:#e6efe9;
+    classDef step fill:#1a2239,stroke:#ffc21a,stroke-width:2px,color:#f4f6ff;
     class A,B,C,D,E,F step;
 ```
 
@@ -46,7 +46,7 @@ flowchart LR
   <tr>
     <td width="33%" valign="top">
       <h3>🌐 Your own domain</h3>
-      Hermes registers the domain in OCI, generates the DKIM key and shows the exact DKIM (CNAME), SPF (TXT) and DMARC (TXT) records to publish.
+      Byte Pigeon registers the domain in OCI, generates the DKIM key and shows the exact DKIM (CNAME), SPF (TXT) and DMARC (TXT) records to publish.
     </td>
     <td width="33%" valign="top">
       <h3>✉️ Senders you control</h3>
@@ -59,7 +59,12 @@ flowchart LR
   </tr>
 </table>
 
-Merge tags available in campaigns: `{{firstName}}`, `{{lastName}}`, `{{email}}`, `{{unsubscribeUrl}}`.
+Merge tags available in campaigns: `{{firstName}}`, `{{lastName}}`, `{{email}}`, `{{unsubscribeUrl}}`. An
+unsubscribe link is added at the end when the campaign has none.
+
+> [!NOTE]
+> Sending runs inside the Next.js server process. If the server stops mid-send, open the campaign,
+> interrupt it and continue: nobody receives it twice.
 
 ## 🧰 Stack
 
@@ -95,16 +100,16 @@ Open http://localhost:3000 and create an account.
 
 ## ☁️ Configuring OCI Email Delivery
 
-Hermes talks to OCI in two ways: the **API** to provision customers' domains, DKIM keys and senders, and
+Byte Pigeon talks to OCI in two ways: the **API** to provision customers' domains, DKIM keys and senders, and
 **SMTP** to send. Both run under your tenancy, so customers never need an OCI account.
 
 <details open>
 <summary><b>Step by step</b></summary>
 
-1. Create a compartment for Hermes resources and put its OCID in `OCI_COMPARTMENT_OCID`.
+1. Create a compartment for Byte Pigeon resources and put its OCID in `OCI_COMPARTMENT_OCID`.
 2. Create an IAM user (or use an existing one) in a group with this policy:
    ```
-   Allow group <hermes-group> to manage email-family in compartment <hermes-compartment>
+   Allow group <byte-pigeon-group> to manage email-family in compartment <byte-pigeon-compartment>
    ```
 3. Add an **API key** to that user and fill `OCI_TENANCY_OCID`, `OCI_USER_OCID`, `OCI_FINGERPRINT`,
    `OCI_PRIVATE_KEY` (PEM; `\n` escapes are accepted) and `OCI_REGION`.
@@ -131,7 +136,7 @@ flowchart LR
     PORTS -. tests .-> FAKE["In-memory fakes"]
     ROOT["services.ts<br/>composition root"] -. wires .-> PORTS
 
-    classDef n fill:#141a17,stroke:#3fd68c,stroke-width:2px,color:#e6efe9;
+    classDef n fill:#1a2239,stroke:#ffc21a,stroke-width:2px,color:#f4f6ff;
     class APP,SVC,PORTS,DB,OCI,DNS,FAKE,ROOT n;
 ```
 
@@ -193,7 +198,10 @@ set `TEST_DATABASE_URL` (CI does this).
 - [ ] Email verification and password reset
 - [ ] Inviting teammates to a workspace
 - [ ] Lists / segments and CSV import
-- [ ] Background sending (queue + worker) respecting OCI rate limits
+- [x] Campaign steps: content (autosaved), audience, review with link checks, and test emails
+- [x] Sending after the response, with progress, interrupt and resume
+- [ ] Durable sending queue respecting OCI rate limits
+- [ ] Scheduled campaigns
 - [ ] Periodic DNS re-verification
 - [ ] Bounce & complaint handling (OCI suppression list / events)
 - [ ] Open/click tracking

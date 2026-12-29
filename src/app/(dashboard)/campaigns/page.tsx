@@ -1,64 +1,131 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { ActionButton } from "@/components/action-button";
+import { CampaignStatusBadge } from "@/components/badge";
+import { EmptyState } from "@/components/empty-state";
+import { campaignName, formatDate, formatNumber } from "@/components/format";
 import { Loading } from "@/components/loading";
-import { buttonClass } from "@/components/ui";
+import { Notice } from "@/components/notice";
+import { ResultBar } from "@/components/result-bar";
+import { cardClass, linkClass, panelTitleClass, secondaryButtonClass, tableHeadClass, titleClass } from "@/components/ui";
+import type { CampaignSummary } from "@/server/campaigns/campaign-service";
 import { getServices } from "@/server/services";
 import { requireWorkspace } from "@/server/session";
+import { createCampaign } from "./actions";
 
 export default function CampaignsPage() {
   return (
+    <Suspense fallback={<Loading />}>
+      <Campaigns />
+    </Suspense>
+  );
+}
+
+const newCampaign = (
+  <ActionButton action={createCampaign} busy="Criando">
+    Nova campanha
+  </ActionButton>
+);
+
+async function Campaigns() {
+  const { workspace } = await requireWorkspace();
+  const services = getServices();
+  const [campaigns, senders] = await Promise.all([
+    services.campaigns.listCampaigns(workspace.id),
+    services.senders.listSenders(workspace.id),
+  ]);
+  const ready = senders.length > 0;
+  // What still needs action comes first; each group stays newest first.
+  const sorted = [...campaigns.filter((c) => c.status !== "sent"), ...campaigns.filter((c) => c.status === "sent")];
+  const last = campaigns
+    .filter((c) => c.sentAt)
+    .reduce<CampaignSummary | null>((a, b) => (a && a.sentAt! >= b.sentAt! ? a : b), null);
+
+  return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Campaigns</h1>
-        <Link href="/campaigns/new" className={buttonClass}>
-          New campaign
-        </Link>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h1 className={titleClass}>Campanhas</h1>
+        {ready && campaigns.length > 0 && newCampaign}
       </div>
-      <Suspense fallback={<Loading />}>
-        <CampaignList />
-      </Suspense>
+      {!ready && (
+        <Notice tone="warning" title="Falta preparar o envio">
+          <ol className="list-decimal pl-5 text-muted">
+            <li>
+              <Link href="/domains" className={linkClass}>Cadastre e verifique seu domínio</Link>.
+            </li>
+            <li>
+              <Link href="/senders" className={linkClass}>Cadastre um remetente</Link> nesse domínio.
+            </li>
+          </ol>
+        </Notice>
+      )}
+      {last && <LastCampaign campaign={last} />}
+      {campaigns.length > 0 ? (
+        <CampaignTable campaigns={sorted} />
+      ) : (
+        <EmptyState title="Nenhuma campanha ainda" text="Escreva a primeira e mande um teste para você.">
+          {ready && newCampaign}
+        </EmptyState>
+      )}
     </div>
   );
 }
 
-async function CampaignList() {
-  const { workspace } = await requireWorkspace();
-  const { campaigns: campaignService, senders: senderService } = getServices();
-  const [campaigns, senders] = await Promise.all([
-    campaignService.listCampaigns(workspace.id),
-    senderService.listSenders(workspace.id),
-  ]);
-
-  if (senders.length === 0) {
-    return (
-      <div className="rounded-md border border-amber-300 bg-amber-50 p-4 text-sm">
-        <p className="font-medium">Set up sending first</p>
-        <ol className="mt-2 list-decimal pl-5 text-zinc-700">
-          <li>
-            <Link href="/domains" className="underline">Add and verify your domain</Link> (DKIM + SPF).
-          </li>
-          <li>
-            <Link href="/senders" className="underline">Add a sender address</Link> on that domain.
-          </li>
-        </ol>
-      </div>
-    );
-  }
-
+function LastCampaign({ campaign }: { campaign: CampaignSummary }) {
+  const { sent, failed } = campaign.deliveries;
   return (
-    <ul className="divide-y rounded-md border bg-white">
-      {campaigns.map((c) => (
-        <li key={c.id}>
-          <Link href={`/campaigns/${c.id}`} className="flex justify-between p-4 hover:bg-zinc-50">
-            <span>
-              <span className="font-medium">{c.name}</span>
-              <span className="ml-2 text-sm text-zinc-500">{c.subject}</span>
-            </span>
-            <span className="text-sm text-zinc-500">{c.status}</span>
-          </Link>
-        </li>
-      ))}
-      {campaigns.length === 0 && <li className="p-6 text-center text-zinc-500">No campaigns yet.</li>}
-    </ul>
+    <section className={`${cardClass} flex flex-col gap-4 p-5`}>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <p className="text-[13px] text-faint">Última campanha · enviada em {formatDate(campaign.sentAt!)}</p>
+          <h2 className={panelTitleClass}>{campaignName(campaign.name)}</h2>
+        </div>
+        <Link href={`/campaigns/${campaign.id}`} className={secondaryButtonClass}>
+          Ver resultado
+        </Link>
+      </div>
+      <div className="flex flex-col gap-6 sm:flex-row">
+        <ResultBar value={sent} total={sent + failed} label="receberam" base="dos envios" />
+        <ResultBar value={failed} total={sent + failed} label="não receberam" base="dos envios" />
+      </div>
+    </section>
+  );
+}
+
+function CampaignTable({ campaigns }: { campaigns: CampaignSummary[] }) {
+  return (
+    <div className={`${cardClass} overflow-x-auto`}>
+      <table className="w-full text-left text-sm">
+        <thead className={tableHeadClass}>
+          <tr>
+            <th className="px-4 py-2 font-medium">Campanha</th>
+            <th className="px-4 py-2 font-medium">Assunto</th>
+            <th className="px-4 py-2 font-medium">Estado</th>
+            <th className="px-4 py-2 text-right font-medium">Receberam</th>
+          </tr>
+        </thead>
+        <tbody>
+          {campaigns.map((c) => (
+            <tr key={c.id} className="border-b last:border-0 hover:bg-raised">
+              <td className="px-4 py-3">
+                <Link
+                  href={c.status === "draft" ? `/campaigns/${c.id}/edit` : `/campaigns/${c.id}`}
+                  className="text-[15px]/[22px] font-medium hover:underline"
+                >
+                  {campaignName(c.name)}
+                </Link>
+              </td>
+              <td className="px-4 py-3 text-muted">{c.subject || "Sem assunto"}</td>
+              <td className="px-4 py-3">
+                <CampaignStatusBadge status={c.status} />
+              </td>
+              <td className="px-4 py-3 text-right tabular-nums">
+                {c.status !== "draft" && formatNumber(c.deliveries.sent)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

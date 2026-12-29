@@ -4,6 +4,7 @@ import { APIError } from "better-auth/api";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getServices } from "@/server/services";
+import { authErrorMessage } from "@/server/auth/error-message";
 import { toActionError, type ActionState } from "@/server/shared/action-state";
 
 function field(formData: FormData, name: string) {
@@ -14,7 +15,7 @@ async function run(fn: () => Promise<unknown>): Promise<ActionState> {
   try {
     await fn();
   } catch (error) {
-    if (error instanceof APIError) return { ok: false, error: error.message };
+    if (error instanceof APIError) return { ok: false, error: authErrorMessage(error.body?.code) };
     return toActionError(error);
   }
   redirect("/campaigns");

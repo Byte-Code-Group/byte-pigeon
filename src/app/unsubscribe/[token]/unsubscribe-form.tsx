@@ -12,7 +12,7 @@ export function UnsubscribeForm({ action }: { action: (state: ActionState) => Pr
   return (
     <form action={formAction} className="flex flex-col items-center gap-4">
       <button type="submit" disabled={pending} className={buttonClass}>
-        Unsubscribe
+        Não quero mais receber
       </button>
       <FormFeedback state={state} />
     </form>

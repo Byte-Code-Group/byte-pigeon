@@ -1,22 +1,23 @@
 import type { DnsRecord } from "@/server/domains/dns-records";
+import { Badge, VerifiedBadge } from "./badge";
+import { tableHeadClass } from "./ui";
 
 function Status({ record }: { record: DnsRecord }) {
-  if (record.ok) return <span className="text-emerald-700">Verified</span>;
-  if (!record.required) return <span className="text-zinc-500">Recommended</span>;
-  return <span className="text-amber-700">Pending</span>;
+  if (!record.ok && !record.required) return <Badge icon="draft" tone="neutral">Recomendado</Badge>;
+  return <VerifiedBadge verified={record.ok} />;
 }
 
 export function DnsRecordsTable({ records }: { records: DnsRecord[] }) {
   return (
-    <div className="overflow-x-auto rounded-md border bg-white">
+    <div className="overflow-x-auto rounded-xl border bg-panel">
       <table className="w-full text-left text-sm">
-        <thead className="border-b text-zinc-500">
+        <thead className={tableHeadClass}>
           <tr>
-            <th className="p-3">Purpose</th>
-            <th className="p-3">Type</th>
-            <th className="p-3">Host / Name</th>
-            <th className="p-3">Value</th>
-            <th className="p-3">Status</th>
+            <th className="p-3">Para quê</th>
+            <th className="p-3">Tipo</th>
+            <th className="p-3">Nome</th>
+            <th className="p-3">Valor</th>
+            <th className="p-3">Estado</th>
           </tr>
         </thead>
         <tbody>

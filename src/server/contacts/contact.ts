@@ -25,5 +25,6 @@ export interface ContactRepository {
   findByEmail(workspaceId: string, email: string): Promise<Contact | null>;
   list(workspaceId: string): Promise<Contact[]>;
   listSubscribed(workspaceId: string): Promise<Contact[]>;
+  countSubscribed(workspaceId: string): Promise<number>;
   markUnsubscribed(id: string, at: Date): Promise<void>;
 }

@@ -19,7 +19,7 @@ describe("auth", () => {
   it("creates a personal workspace when a user signs up", async () => {
     const { user } = await auth.api.signUpEmail({ body: credentials });
 
-    expect(await workspaces.getWorkspaceForUser(user.id)).toMatchObject({ name: "Ana's workspace" });
+    expect(await workspaces.getWorkspaceForUser(user.id)).toMatchObject({ name: "Espaço de Ana" });
   });
 
   it("signs in with the right password", async () => {

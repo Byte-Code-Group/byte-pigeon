@@ -67,14 +67,14 @@ describe("sender service", () => {
       await addDomain("ws2", "example.com", true);
       await expect(
         service.addSender("ws1", { email: "news@example.com", name: "News" }),
-      ).rejects.toThrow(/add and verify example\.com/i);
+      ).rejects.toThrow(/cadastre e verifique example\.com/i);
     });
 
     it("requires the domain to be verified", async () => {
       await addDomain("ws1", "example.com", false);
       await expect(
         service.addSender("ws1", { email: "news@example.com", name: "News" }),
-      ).rejects.toThrow(/example\.com is not verified/i);
+      ).rejects.toThrow(/example\.com ainda não foi verificado/i);
       expect(provisioner.senders).toEqual([]);
     });
 

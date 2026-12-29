@@ -13,7 +13,7 @@ export async function addSender(_: ActionState, formData: FormData): Promise<Act
       name: String(formData.get("name") ?? ""),
     });
     revalidatePath("/senders");
-    return { ok: true, message: `${sender.email} added` };
+    return { ok: true, message: `${sender.email} foi adicionado.` };
   } catch (error) {
     return toActionError(error);
   }

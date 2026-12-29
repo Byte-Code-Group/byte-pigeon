@@ -14,7 +14,7 @@ export class DrizzleContactRepository implements ContactRepository {
       return row;
     } catch (error) {
       if (isUniqueViolation(error)) {
-        throw new ConflictError(`Contact ${input.email} already exists`);
+        throw new ConflictError(`${input.email} já está nos seus contatos.`);
       }
       throw error;
     }
@@ -47,6 +47,13 @@ export class DrizzleContactRepository implements ContactRepository {
       .from(contacts)
       .where(and(eq(contacts.workspaceId, workspaceId), eq(contacts.status, "subscribed")))
       .orderBy(asc(contacts.createdAt), asc(contacts.id));
+  }
+
+  countSubscribed(workspaceId: string) {
+    return this.db.$count(
+      contacts,
+      and(eq(contacts.workspaceId, workspaceId), eq(contacts.status, "subscribed")),
+    );
   }
 
   async markUnsubscribed(id: string, at: Date) {

@@ -1,6 +1,10 @@
 import { Suspense } from "react";
+import { Badge } from "@/components/badge";
 import { ContactForm } from "@/components/contact-form";
+import { EmptyState } from "@/components/empty-state";
+import { formatDate } from "@/components/format";
 import { Loading } from "@/components/loading";
+import { cardClass, tableHeadClass, titleClass } from "@/components/ui";
 import { getServices } from "@/server/services";
 import { requireWorkspace } from "@/server/session";
 import { addContact } from "./actions";
@@ -8,7 +12,7 @@ import { addContact } from "./actions";
 export default function ContactsPage() {
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold">Contacts</h1>
+      <h1 className={titleClass}>Contatos</h1>
       <ContactForm action={addContact} />
       <Suspense fallback={<Loading />}>
         <ContactsTable />
@@ -21,33 +25,37 @@ async function ContactsTable() {
   const { workspace } = await requireWorkspace();
   const contacts = await getServices().contacts.listContacts(workspace.id);
 
+  if (contacts.length === 0) {
+    return <EmptyState title="Nenhum contato ainda" text="Adicione só quem pediu para receber seus e-mails." />;
+  }
   return (
-    <table className="w-full text-left text-sm">
-      <thead className="border-b text-zinc-500">
-        <tr>
-          <th className="py-2">Email</th>
-          <th>Name</th>
-          <th>Status</th>
-          <th>Added</th>
-        </tr>
-      </thead>
-      <tbody>
-        {contacts.map((c) => (
-          <tr key={c.id} className="border-b last:border-0">
-            <td className="py-2">{c.email}</td>
-            <td>{[c.firstName, c.lastName].filter(Boolean).join(" ") || "—"}</td>
-            <td>{c.status}</td>
-            <td>{c.createdAt.toLocaleDateString()}</td>
-          </tr>
-        ))}
-        {contacts.length === 0 && (
+    <div className={`${cardClass} overflow-x-auto`}>
+      <table className="w-full text-left text-sm">
+        <thead className={tableHeadClass}>
           <tr>
-            <td colSpan={4} className="py-6 text-center text-zinc-500">
-              No contacts yet.
-            </td>
+            <th className="px-4 py-2 font-medium">E-mail</th>
+            <th className="px-4 py-2 font-medium">Nome</th>
+            <th className="px-4 py-2 font-medium">Estado</th>
+            <th className="px-4 py-2 font-medium">Adicionado em</th>
           </tr>
-        )}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {contacts.map((c) => (
+            <tr key={c.id} className="border-b last:border-0">
+              <td className="px-4 py-3 font-medium">{c.email}</td>
+              <td className="px-4 py-3 text-muted">{[c.firstName, c.lastName].filter(Boolean).join(" ") || "—"}</td>
+              <td className="px-4 py-3">
+                {c.status === "subscribed" ? (
+                  <Badge icon="check" tone="success">Inscrito</Badge>
+                ) : (
+                  <Badge icon="pause" tone="neutral">Saiu da lista</Badge>
+                )}
+              </td>
+              <td className="px-4 py-3 text-muted tabular-nums">{formatDate(c.createdAt)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

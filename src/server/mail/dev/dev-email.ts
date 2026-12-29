@@ -40,7 +40,7 @@ export function createLogMailer(log: (line: string) => void = console.info): Mai
   return {
     async send(email) {
       log(`[dev-mailer] ${email.from} -> ${email.to}: ${email.subject}\n${email.text}`);
-      return { messageId: `<dev-${randomUUID()}@hermes.local>` };
+      return { messageId: `<dev-${randomUUID()}@byte-pigeon.local>` };
     },
   };
 }
