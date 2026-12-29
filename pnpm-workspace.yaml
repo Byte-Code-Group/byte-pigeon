@@ -5,3 +5,7 @@ allowBuilds:
   sharp: false
   ssh2: false
   unrs-resolver: false
+
+# Versões corrigidas de dependências transitivas com advisory (pnpm audit).
+overrides:
+  "esbuild@<0.24.3": "^0.25.0"

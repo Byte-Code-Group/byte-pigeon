@@ -8,6 +8,7 @@ import { EmailPreview } from "./email-preview";
 import { FormFeedback } from "./form-feedback";
 import { Icon } from "./icon";
 import { buttonClass, cardClass, hintClass, inputClass, labelClass, titleClass } from "./ui";
+import { SelectBusca } from "@/components/select-busca";
 
 const MERGE_TAGS = ["{{firstName}}", "{{lastName}}", "{{email}}", "{{unsubscribeUrl}}"];
 const IDEAL_SUBJECT_LENGTH = 50;
@@ -121,13 +122,13 @@ export function CampaignEditor({ initial, senders, save, nextHref, children }: P
 
           <label className={labelClass}>
             Remetente
-            <select name="senderId" value={content.senderId} onChange={change} className={inputClass}>
+            <SelectBusca name="senderId" value={content.senderId} onChange={change} className={inputClass}>
               {senders.map((s) => (
                 <option key={s.id} value={s.id}>
                   {`${s.name} <${s.email}>`}
                 </option>
               ))}
-            </select>
+            </SelectBusca>
           </label>
           <div className="flex flex-col gap-1">
             <label className={labelClass}>

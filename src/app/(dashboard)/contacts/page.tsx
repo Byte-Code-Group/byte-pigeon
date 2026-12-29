@@ -8,6 +8,7 @@ import { cardClass, tableHeadClass, titleClass } from "@/components/ui";
 import { getServices } from "@/server/services";
 import { requireWorkspace } from "@/server/session";
 import { addContact } from "./actions";
+import { CorpoOrdenavel, TabelaOrdenavel, ThOrdenavel } from "@/components/tabela-ordenavel";
 
 export default function ContactsPage() {
   return (
@@ -30,16 +31,16 @@ async function ContactsTable() {
   }
   return (
     <div className={`${cardClass} overflow-x-auto`}>
-      <table className="w-full text-left text-sm">
+      <TabelaOrdenavel className="w-full text-left text-sm">
         <thead className={tableHeadClass}>
           <tr>
-            <th className="px-4 py-2 font-medium">E-mail</th>
-            <th className="px-4 py-2 font-medium">Nome</th>
-            <th className="px-4 py-2 font-medium">Estado</th>
-            <th className="px-4 py-2 font-medium">Adicionado em</th>
+            <ThOrdenavel className="px-4 py-2 font-medium">E-mail</ThOrdenavel>
+            <ThOrdenavel className="px-4 py-2 font-medium">Nome</ThOrdenavel>
+            <ThOrdenavel className="px-4 py-2 font-medium">Estado</ThOrdenavel>
+            <ThOrdenavel className="px-4 py-2 font-medium">Adicionado em</ThOrdenavel>
           </tr>
         </thead>
-        <tbody>
+        <CorpoOrdenavel>
           {contacts.map((c) => (
             <tr key={c.id} className="border-b last:border-0">
               <td className="px-4 py-3 font-medium">{c.email}</td>
@@ -54,8 +55,8 @@ async function ContactsTable() {
               <td className="px-4 py-3 text-muted tabular-nums">{formatDate(c.createdAt)}</td>
             </tr>
           ))}
-        </tbody>
-      </table>
+        </CorpoOrdenavel>
+      </TabelaOrdenavel>
     </div>
   );
 }

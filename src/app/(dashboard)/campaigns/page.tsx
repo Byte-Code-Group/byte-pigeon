@@ -12,6 +12,7 @@ import type { CampaignSummary } from "@/server/campaigns/campaign-service";
 import { getServices } from "@/server/services";
 import { requireWorkspace } from "@/server/session";
 import { createCampaign } from "./actions";
+import { CorpoOrdenavel, TabelaOrdenavel, ThOrdenavel } from "@/components/tabela-ordenavel";
 
 export default function CampaignsPage() {
   return (
@@ -95,16 +96,16 @@ function LastCampaign({ campaign }: { campaign: CampaignSummary }) {
 function CampaignTable({ campaigns }: { campaigns: CampaignSummary[] }) {
   return (
     <div className={`${cardClass} overflow-x-auto`}>
-      <table className="w-full text-left text-sm">
+      <TabelaOrdenavel className="w-full text-left text-sm">
         <thead className={tableHeadClass}>
           <tr>
-            <th className="px-4 py-2 font-medium">Campanha</th>
-            <th className="px-4 py-2 font-medium">Assunto</th>
-            <th className="px-4 py-2 font-medium">Estado</th>
-            <th className="px-4 py-2 text-right font-medium">Receberam</th>
+            <ThOrdenavel className="px-4 py-2 font-medium">Campanha</ThOrdenavel>
+            <ThOrdenavel className="px-4 py-2 font-medium">Assunto</ThOrdenavel>
+            <ThOrdenavel className="px-4 py-2 font-medium">Estado</ThOrdenavel>
+            <ThOrdenavel className="px-4 py-2 text-right font-medium">Receberam</ThOrdenavel>
           </tr>
         </thead>
-        <tbody>
+        <CorpoOrdenavel>
           {campaigns.map((c) => (
             <tr key={c.id} className="border-b last:border-0 hover:bg-raised">
               <td className="px-4 py-3">
@@ -124,8 +125,8 @@ function CampaignTable({ campaigns }: { campaigns: CampaignSummary[] }) {
               </td>
             </tr>
           ))}
-        </tbody>
-      </table>
+        </CorpoOrdenavel>
+      </TabelaOrdenavel>
     </div>
   );
 }

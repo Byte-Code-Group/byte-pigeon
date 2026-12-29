@@ -5,6 +5,7 @@ import { useActionState } from "react";
 import type { ActionState } from "@/server/shared/action-state";
 import { FormFeedback } from "./form-feedback";
 import { buttonClass, inputClass, labelClass, linkClass } from "./ui";
+import { CampoSenha } from "@/components/campo-senha";
 
 type Action = (state: ActionState, formData: FormData) => Promise<ActionState>;
 
@@ -26,9 +27,8 @@ export function AuthForm({ mode, action }: { mode: "login" | "signup"; action: A
       </label>
       <label className={labelClass}>
         Senha
-        <input
+        <CampoSenha
           name="password"
-          type="password"
           required
           minLength={8}
           autoComplete={isSignup ? "new-password" : "current-password"}
