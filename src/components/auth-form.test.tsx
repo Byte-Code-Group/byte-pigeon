@@ -17,7 +17,7 @@ describe("AuthForm", () => {
     render(<AuthForm mode="login" action={action} />);
 
     await userEvent.type(screen.getByLabelText(/e-mail/i), "ana@example.com");
-    await userEvent.type(screen.getByLabelText(/senha/i), "secret123");
+    await userEvent.type(screen.getByLabelText(/senha/i, { selector: "input" }), "secret123");
     await userEvent.click(screen.getByRole("button", { name: /entrar/i }));
 
     const formData: FormData = action.mock.calls[0][1];

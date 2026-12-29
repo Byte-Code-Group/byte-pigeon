@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { CampaignEditor } from "./campaign-editor";
@@ -22,7 +22,8 @@ describe("CampaignEditor", () => {
 
   it("saves everything before moving to the next step", async () => {
     const { save } = setup();
-    await userEvent.selectOptions(screen.getByLabelText("Remetente"), "s2");
+    await userEvent.click(screen.getByRole("combobox", { name: /Remetente/ }));
+    await userEvent.click(within(screen.getByRole("listbox", { hidden: true })).getByRole("option", { name: /Ofertas/, hidden: true }));
     await userEvent.type(screen.getByLabelText("Nome da campanha"), "Verão");
     await userEvent.type(screen.getByLabelText("Assunto"), "Chegou");
     await userEvent.type(screen.getByLabelText("Texto de apoio"), "Frete");
